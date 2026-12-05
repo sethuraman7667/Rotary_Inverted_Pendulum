@@ -1,3 +1,5 @@
+# Rotary Inverted Pendulum
+
 A reinforcement-learning project for balancing a rotary inverted pendulum using MuJoCo and Stable-Baselines3.
 
 The project includes a Gymnasium-compatible simulation environment, SAC-based training, MuJoCo visualization, STL mechanical parts, exported C policy weights, and ESP32 firmware for real-hardware deployment.
@@ -11,7 +13,16 @@ The project includes a Gymnasium-compatible simulation environment, SAC-based tr
 - Keyboard-controlled external disturbances
 - Pre-trained model and exported C policy weights
 - STL parts and MuJoCo XML descriptions
+- Editable FreeCAD mechanical design source files
 - ESP32 deployment with SimpleFOC and AS5600 encoder feedback
+
+## Mechanical Design
+
+FreeCAD source designs (`.FCStd`) for the pendulum's mechanical components and assembly are in [`asset/stl/mechanical_design/`](asset/stl/mechanical_design/). Corresponding STL parts used by the simulation are in [`asset/stl/`](asset/stl/).
+
+## Project Video
+
+Watch the rotary inverted pendulum project video on [YouTube](https://www.youtube.com/watch?v=QTwDfdXz9zo).
 
 ## Components Used
 
@@ -24,17 +35,18 @@ The project includes a Gymnasium-compatible simulation environment, SAC-based tr
 ## Repository Structure
 
 ```text
-asset/stl/                               # Mechanical components
- gimbal_pendulum_6_parts.xml            # MuJoCo simulation model
-models/                                 # Trained and exported models
- models/best/
-   best_model_1.zip                     # Pre-trained SAC model
-   policy_weights.h                     # Exported C policy weights
- export_sac.py                          # Policy export utility
+asset/stl/                               # Mechanical components and MuJoCo model
+  mechanical_design/                     # Editable FreeCAD source files (.FCStd)
+  gimbal_pendulum_6_part.xml             # MuJoCo simulation model
+models/                                  # Trained and exported models
+  models/best/
+    best_model_1.zip                     # Pre-trained SAC model
+    policy_weights.h                     # Exported C policy weights
+  export_sac.py                          # Policy export utility
 model_evaluate.py                        # Real-time model evaluation
 rotary_pendulum_env.py                   # Gymnasium/MuJoCo environment
 rl_train.py                              # SAC training script
-xml_movement_test.py                      # Motor movement test
+xml_movement_test.py                     # Motor movement test
 esp_32_ino/
   esp32_sac_pendulum.ino                 # ESP32 control sketch
   policy_inference.h                     # Embedded policy inference
@@ -218,7 +230,7 @@ The current firmware uses:
 | AS5600 SDA | GPIO 21 |
 | AS5600 SCL | GPIO 22 |
 
-Connect the AS5600 and ESP32 using 3.3V logic, matching grounds, and an appropriate power supply for the BLDC driver. Ensure the 12V supply and motor driver grounds share a common ground with the ESP32 unless the driver provides isolated logic inputs.
+Connect the AS5600 and ESP32 using 3.3V logic, matching grounds, and an appropriate power supply for the BLDC driver. Ensure the 12V supply and motor driver grounds share a common ground with the ESP32.
 
 ### Motor and Encoder Configuration
 
