@@ -1,0 +1,266 @@
+
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mujoco model="gimbal_pendulum_assembly">
+
+  <compiler angle="radian"
+            meshdir="."
+            inertiafromgeom="true"
+            balanceinertia="true"/>
+
+  <option timestep="0.002"
+          gravity="0 0 -9.81"
+          integrator="RK4"/>
+
+  <visual>
+    <headlight ambient="0.35 0.35 0.35"
+               diffuse="0.75 0.75 0.75"
+               specular="0.15 0.15 0.15"/>
+  </visual>
+
+  <default>
+    <joint damping="0.02" armature="0.001"/>
+    <geom contype="0"
+          conaffinity="0"
+          group="1"/>
+  </default>
+
+  <asset>
+
+    <mesh name="base_stl"
+          file="pendulum_2_base-Part.stl"
+          scale="0.001 0.001 0.001"/>
+
+    <mesh name="shaft_stl"
+          file="motor_base_connection_shaft-Part.stl"
+          scale="0.001 0.001 0.001"/>
+
+    <mesh name="motor_stl"
+          file="motor_base-motor_body.stl"
+          scale="0.001 0.001 0.001"/>
+
+    <mesh name="bracket_stl"
+          file="double_bracket-Part.stl"
+          scale="0.001 0.001 0.001"/>
+
+    <mesh name="link_stl"
+          file="connecting_link-arm.stl"
+          scale="0.001 0.001 0.001"/>
+
+  </asset>
+
+  <worldbody>
+
+    <light name="key"
+           pos="0 -0.35 0.65"
+           dir="0 0 -1"/>
+
+    <camera name="assembly_view"
+            pos="0.30 -0.42 0.28"
+            xyaxes="0.81 0.58 0 -0.32 0.45 0.83"
+            mode="fixed"/>
+
+    <!-- FIXED BASE -->
+
+    <body name="fixed_base" pos="0 0 0">
+
+      <geom name="part1_base"
+            type="mesh"
+            mesh="base_stl"
+            rgba="0.32 0.35 0.38 1"/>
+
+      <!-- MOTOR MOUNTING SHAFT -->
+
+      <body name="base_mounting_shaft"
+            pos="0 0 0.011">
+
+        <geom name="part2_shaft"
+              type="mesh"
+              mesh="shaft_stl"
+              rgba="0.58 0.60 0.63 1"/>
+
+        <!-- ROTATING MOTOR -->
+
+        <body name="rotating_motor" pos="0 0 0">
+
+          <joint name="motor_revolute"
+                 type="hinge"
+                 pos="0 0 0"
+                 axis="0 0 1"
+                 limited="true"
+                 range="-1.0472 1.0472"
+                 damping="0.02"/>
+
+          <geom name="part3_motor"
+                type="mesh"
+                mesh="motor_stl"
+                rgba="0.22 0.25 0.28 1"/>
+
+          <!-- DOUBLE BRACKET -->
+
+          <body name="motor_bracket"
+                pos="-0.015 0 0.0145">
+
+            <geom name="part4_bracket"
+                  type="mesh"
+                  mesh="bracket_stl"
+                  rgba="0.35 0.38 0.42 1"/>
+
+            <!-- INDEPENDENT PENDULUM PIVOT -->
+            <body name="pendulum_link" pos="0.016 -0.018 0.024">
+            <joint name="pendulum_revolute" type="hinge" 
+              pos="0 0 0" axis="0 1 0" limited="false" damping="0.002"/>
+            <geom name="part5_link" type="mesh" mesh="link_stl" rgba="0.68 0 0.73 1"
+              quat="0.707107 0.707107 0.707107 0.707107"/>
+              
+            </body>
+
+          </body>
+
+        </body>
+
+      </body>
+
+    </body>
+
+  </worldbody>
+
+  <!-- MOTOR TORQUE ACTUATOR -->
+
+  <actuator>
+
+    <motor name="motor_torque"
+           joint="motor_revolute"
+           gear="1"
+           ctrllimited="true"
+           ctrlrange="-0.05 0.05"/>
+
+  </actuator>
+
+  <!-- JOINT SENSORS -->
+
+  <sensor>
+
+    <jointpos name="motor_angle"
+              joint="motor_revolute"/>
+
+    <jointvel name="motor_angular_velocity"
+              joint="motor_revolute"/>
+
+    <jointpos name="pendulum_angle"
+              joint="pendulum_revolute"/>
+
+    <jointvel name="pendulum_angular_velocity"
+              joint="pendulum_revolute"/>
+
+  </sensor>
+<keyframe>
+    <key name="upright_center"
+         qpos="0 0"
+         qvel="0 0"/>
+</keyframe>
+</mujoco>
+
+
+
+
+
+
+<!-- <?xml version="1.0" encoding="UTF-8"?>
+<mujoco model="gimbal_pendulum_assembly">
+  <compiler angle="radian"
+            meshdir="."
+            inertiafromgeom="true"
+            balanceinertia="true"/>
+
+  <option timestep="0.002" gravity="0 0 -9.81" integrator="RK4"/>
+
+  <visual>
+    <headlight ambient="0.35 0.35 0.35" diffuse="0.75 0.75 0.75" specular="0.15 0.15 0.15"/>
+    <rgba haze="0.15 0.25 0.35 1"/>
+  </visual>
+
+  <default>
+    <joint damping="0.02" armature="0.001"/>
+    <!-- Visual-only STL meshes. Add collision primitives/geoms separately
+         after the assembly transforms have been verified. -->
+    <geom contype="0" conaffinity="0" group="1"/>
+  </default>
+
+  <asset>
+    <!-- All STL files are assumed to use millimetres.
+         Replace filenames below with your exact STL filenames. -->
+    <mesh name="base_stl"    file="pendulum_2_base-Part.stl"    scale="0.001 0.001 0.001"/>
+    <mesh name="shaft_stl"   file="motor_base_connection_shaft-Part.stl"   scale="0.001 0.001 0.001"/>
+    <mesh name="motor_stl"   file="motor_base-motor_body.stl"  scale="0.001 0.001 0.001"/>
+    <mesh name="bracket_stl" file="double_bracket-Part.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link_stl"    file="connecting_link-arm.stl"    scale="0.001 0.001 0.001"  />
+  </asset>
+
+  <worldbody>
+    <light name="key" pos="0.0 -0.35 0.65" dir="0 0 -1"/>
+    <camera name="assembly_view"
+            pos="0.30 -0.42 0.28"
+            xyaxes="0.81 0.58 0 -0.32 0.45 0.83"
+            mode="fixed"/>
+
+    <!-- PART 1: fixed circular base.
+         The base STL origin is assumed to be at the assembly centre. -->
+    <body name="fixed_base" pos="0 0 0">
+      <geom name="part1_base" type="mesh" mesh="base_stl"
+            rgba="0.32 0.35 0.38 1"/>
+
+      <!-- PART 2: short shaft fixed to the base.
+           Its centreline is assumed to be the motor rotation axis.
+           If the shaft STL origin is not at the required location,
+           adjust the geom pos below. -->
+      <body name="base_mounting_shaft" pos="0 0 0.011">
+        <geom name="part2_shaft" type="mesh" mesh="shaft_stl"
+              rgba="0.58 0.60 0.63 1"/>
+
+        <!-- PART 3: BLDC motor.
+             Revolute axis is Z, matching the vertical motor axis
+             suggested by the screenshot. The joint is located at
+             the shaft centreline. -->
+        <body name="rotating_motor" pos="0 0 0">
+          <joint name="motor_revolute"
+                 type="hinge"
+                 pos="0 0 0"
+                 axis="0 0 1"
+                 limited="false"
+                 damping="0.02"/>
+          <geom name="part3_motor" type="mesh" mesh="motor_stl"
+                rgba="0.22 0.25 0.28 1"/>
+
+          <!-- PART 4: double bracket fixed to the motor top.
+               This body has no joint, so it rotates with the motor. -->
+          <body name="motor_bracket" pos="-0.015 0 0.0145">
+            <geom name="part4_bracket" type="mesh" mesh="bracket_stl"
+                  rgba="0.35 0.38 0.42 1"/>
+
+            <!-- PART 5: L-shaped pendulum/link fixed to the bracket.
+                 It rotates as part of the motor assembly. -->
+            <body name="pendulum_link" pos="0.018 -0.018 0.025">
+              <geom name="part5_link" type="mesh" mesh="link_stl"
+                    rgba="0.68 0.70 0.73 1" axisangle="0 0 1 -80"/>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <actuator>
+    <!-- Torque command is in N.m. Adjust to the motor's safe torque limit. -->
+    <motor name="motor_torque"
+           joint="motor_revolute"
+           gear="1"
+           ctrllimited="true"
+           ctrlrange="-0.05 0.05"/>
+  </actuator>
+
+  <sensor>
+    <jointpos name="motor_angle" joint="motor_revolute"/>
+    <jointvel name="motor_angular_velocity" joint="motor_revolute"/>
+  </sensor>
+</mujoco> -->
