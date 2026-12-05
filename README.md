@@ -16,7 +16,7 @@ The project includes a Gymnasium-compatible simulation environment, SAC-based tr
 ## Components Used
 
 - Gimbal BLDC Motor - 1
-- Simple FOC - 2
+- Simple FOC - 1
 - AS5600 Magnetic Encoder - 2
 - ESP 32 Devkit
 - 12V Power supply
