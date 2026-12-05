@@ -12,6 +12,15 @@ The project includes a Gymnasium-compatible simulation environment, SAC-based tr
 - Pre-trained model and exported C policy weights
 - STL parts and MuJoCo XML descriptions
 
+
+## Components Used
+
+- Gimbal BLDC Motor - 1
+- Simple FOC - 2
+- AS5600 Magnetic Encoder - 2
+- ESP 32 Devkit
+- 12V Power supply
+
 ## Repository Structure
 
 ```text
