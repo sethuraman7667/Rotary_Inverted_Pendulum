@@ -227,10 +227,53 @@ The current firmware uses:
 | BLDC IN2 | GPIO 26 |
 | BLDC IN3 | GPIO 27 |
 | BLDC enable | GPIO 14 |
-| AS5600 SDA | GPIO 21 |
-| AS5600 SCL | GPIO 22 |
+| Motor AS5600 SDA | GPIO 21 |
+| Motor AS5600 SCL | GPIO 22 |
+| Pendulum AS5600 SDA | GPIO 18 |
+| Pendulum AS5600 SCL | GPIO 19 |
+| AS5600 VCC (both sensors) | 3V3 |
+| AS5600 GND (both sensors) | GND |
 
-Connect the AS5600 and ESP32 using 3.3V logic, matching grounds, and an appropriate power supply for the BLDC driver. Ensure the 12V supply and motor driver grounds share a common ground with the ESP32.
+#### Wiring Diagram
+
+The diagram shows the ESP32 logic/control connections, the two separate I²C encoder buses, and the motor-driver power and phase wiring. `M1`, `M2`, and `M3` are the FOC driver's motor outputs; connect them to the three motor wires respectively.
+
+```mermaid
+flowchart LR
+    PSU["Power supply"]
+    ESP["ESP32"]
+    FOC["SimpleFOC / BLDC driver"]
+    MOTOR["BLDC motor"]
+    ENC_M["Motor AS5600"]
+    ENC_P["Pendulum AS5600"]
+
+    PSU -- "+" --> FOC_PLUS["FOC +"]
+    PSU -- "−" --> FOC_MINUS["FOC −"]
+    FOC_PLUS --- FOC
+    FOC_MINUS --- FOC
+
+    ESP -- "GPIO 25 → IN1" --> FOC
+    ESP -- "GPIO 26 → IN2" --> FOC
+    ESP -- "GPIO 27 → IN3" --> FOC
+    ESP -- "GPIO 14 → enable" --> FOC
+
+    FOC -- "M1 → motor wire 1" --> MOTOR
+    FOC -- "M2 → motor wire 2" --> MOTOR
+    FOC -- "M3 → motor wire 3" --> MOTOR
+
+    ESP -- "GPIO 21 (SDA)" --> ENC_M
+    ESP -- "GPIO 22 (SCL)" --> ENC_M
+    ESP -- "GPIO 18 (SDA)" --> ENC_P
+    ESP -- "GPIO 19 (SCL)" --> ENC_P
+
+    ESP -- "3V3 → VCC (both encoders)" --> ENC_M
+    ESP -- "3V3 → VCC" --> ENC_P
+    ESP -- "GND (common)" --> ENC_M
+    ESP -- "GND (common)" --> ENC_P
+    PSU -. "Common ground with ESP32 and driver" .- ESP
+```
+
+Connect the AS5600 sensors and ESP32 using 3.3V logic and matching grounds. Connect the FOC driver's `+` and `−` terminals to the positive and negative power-supply terminals, and connect FOC outputs `M1`, `M2`, and `M3` to motor wires 1, 2, and 3. Ensure the power-supply, motor-driver, and ESP32 grounds share a common ground. Verify the driver and sensor pin labels against their board documentation before powering the system.
 
 ### Motor and Encoder Configuration
 
